@@ -135,6 +135,18 @@ Default: `false`
 
 Keeps media queries in `<style>` blocks when removing the original styles. A base rule moved into a `style` attribute can override a retained mobile or print rule, even when its media condition matches. See [mobile and print examples](docs/migration-5.md#mobile-and-print-overrides) for ways to preserve the intended appearance.
 
+#### options.preserveMediaCascade
+
+Type: `Boolean` (default `false`)
+
+Enable media query preservation and keep competing base properties in stylesheets. This lets a mobile width or print color override a base rule without adding `!important`. Other properties still inline. Use this only for clients that keep style blocks. See [tradeoffs and examples](docs/migration-5.md#mobile-and-print-overrides).
+
+#### options.resolveCssVariables
+
+Type: `Boolean` (default `false`)
+
+Substitute static custom properties in inline declarations. For example, with `--tw-bg-opacity:1`, `rgb(237 242 247/var(--tw-bg-opacity))` becomes `rgb(237 242 247/1)`. The custom property stays in the output. See [variable resolution](docs/migration-5.md#static-css-variables).
+
 #### options.applyWidthAttributes
 
 Type: `Boolean`  
@@ -162,6 +174,17 @@ Type: `Object`
 Default: `{ EJS: { start: '<%', end: '%>' }, HBS: { start: '{{', end: '}}' } }`
 
 An object where each value has a `start` and `end` to specify fenced code blocks that should be ignored during parsing and inlining. For example, Handlebars (hbs) templates are `HBS: {start: '{{', end: '}}'}`. `codeBlocks` can fix problems where otherwise inline-css might interpret code like `<=` as HTML, when it is meant to be template language code. Note that `codeBlocks` is a dictionary which can contain many different code blocks, so don't do `codeBlocks: {...}` do `codeBlocks.myBlock = {...}`.
+
+### Limit resets to email content
+
+The universal selector `*` also matches `html`, `head`, `meta` and `title`. To avoid adding inline styles to document metadata, scope the reset to the body.
+
+```css
+body, body * {
+    margin: 0;
+    padding: 0;
+}
+```
 
 ### Special markup
 

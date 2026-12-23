@@ -96,6 +96,11 @@ const closeRegistry = async server => {
                 const options={url:'https://example.test/'};
                 for(const name of ['resource-policy','inline-css-template-blocks']) assert.throws(()=>require.resolve(name),{code:'MODULE_NOT_FOUND'});
                 assert.match(await inline('<style>p{color:red}</style><p>x</p>',options),/color: red/);
+                const responsive = await inline('<style>p{width:600px;--tone:red;color:var(--tone)}@media print{p{width:300px}}</style><p>x</p>', {
+                    ...options, preserveMediaCascade:true, resolveCssVariables:true
+                });
+                assert.match(responsive, /<style>[^<]*600px[^<]*@media print/);
+                assert.match(responsive, /<p style="[^"]*color: red;/);
                 const file=path.join(process.cwd(),'style.css');fs.writeFileSync(file,'p{color:blue}@media print{p{color:red}}');
                 const html='<link rel="stylesheet" href="'+pathToFileURL(file).href+'"><p>x</p>';
                 await assert.rejects(inline(html,options),{code:'ERR_INLINE_CSS_RESOURCE_DENIED'});

@@ -123,3 +123,23 @@ it('resolves variables in a linked stylesheet when explicitly enabled (#125)', a
         fs.rmSync(root, {recursive:true,force:true});
     }
 });
+
+describe('HTML reset selectors (#121)', () => {
+    const reset = selector => run('<head><meta name="viewport"><title>Mail</title><style>' + selector +
+        '{margin:0;padding:0;box-sizing:border-box;font-size:14px}</style></head><body><p>Hi</p></body>');
+    it('matches head metadata with the universal selector', async () => {
+        const $ = await reset('*');
+        for (const tag of ['html', 'head', 'meta', 'title', 'body', 'p']) {
+            assert.equal($(tag).css('margin'), '0', tag);
+        }
+    });
+    it('limits a body-scoped reset to the body and its descendants', async () => {
+        const $ = await reset('body, body *');
+        for (const tag of ['html', 'head', 'meta', 'title']) {
+            assert.equal($(tag).attr('style'), undefined, tag);
+        }
+        for (const tag of ['body', 'p']) {
+            assert.equal($(tag).css('margin'), '0', tag);
+        }
+    });
+});
