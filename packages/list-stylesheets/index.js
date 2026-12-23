@@ -1,4 +1,4 @@
-const cheerio = require('cheerio');
+const { load } = require('./lib/internal/document');
 const pick = require('pick-util');
 
 const { protect } = require('./lib/internal/template-blocks');
@@ -9,7 +9,7 @@ module.exports = (html, options) => {
     const decodeEntities = protectedHtml.restore;
     let $;
 
-    $ = cheerio.load(protectedHtml.html, Object.assign({
+    $ = load(protectedHtml.html, Object.assign({
         decodeEntities: false
     }, pick(options, [
         'xmlMode',

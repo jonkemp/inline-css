@@ -130,3 +130,11 @@ Each package receives its own appropriate version. No npm publication or stable 
 ## Building from this repository
 
 Run `npm run build` before requiring entry points directly from a checkout. `npm test` builds automatically, and normal `npm pack`/`npm publish` hooks rebuild the internal files for the selected existing package. `release:pack` explicitly builds before its lifecycle-disabled packaging checks. Edit `internal/`, not generated `lib/internal/` copies; the copies are ignored by Git and included only in the existing tarballs.
+
+## Parser changes in RC2
+
+RC2 uses parse5 for HTML, htmlparser2 for XML and css-select for matching.
+Cheerio-specific selector extensions such as `:eq()` are outside the supported CSS selector set.
+Use standard CSS selectors and test custom selector rules before upgrading.
+XML mode recognizes self-closing elements even when the HTML default for
+`recognizeSelfClosing` is false.

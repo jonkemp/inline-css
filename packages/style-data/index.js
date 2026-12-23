@@ -1,5 +1,5 @@
 const mediaQueryText = require('mediaquery-text');
-const cheerio = require('cheerio');
+const { load } = require('./lib/internal/document');
 const pick = require('pick-util');
 
 const { protect } = require('./lib/internal/template-blocks');
@@ -30,7 +30,7 @@ const collectStyle = (el, styleData, { options, results, decodeEntities }) => {
 
 const processStyle = (el, { options, results, decodeEntities }) => {
     // Embedded styles are intentionally preserved without applying them.
-    if (typeof el.data('embed') !== 'undefined') {
+    if (typeof el.attr('data-embed') !== 'undefined') {
         return;
     }
     const styleData = el.html() || '';
@@ -50,7 +50,7 @@ const extract = (html, options) => {
     const decodeEntities = protectedHtml.restore;
     let $;
 
-    $ = cheerio.load(protectedHtml.html, Object.assign({
+    $ = load(protectedHtml.html, Object.assign({
         decodeEntities: false
     }, pick(options, [
         'xmlMode',
