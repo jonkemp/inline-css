@@ -1,6 +1,6 @@
 {
   "name": "remote-content",
-  "version": "5.0.0-rc.1",
+  "version": "5.0.0-rc.2",
   "description": "Get remote content.",
   "main": "index.js",
   "files": [

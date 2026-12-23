@@ -1,5 +1,11 @@
 # href-content
 
+## 3.0.0-rc.2
+
+### Patch Changes
+
+- Require remote-content@^5.0.0-rc.2 to pick up the patched Axios minimum when upgrading an existing installation.
+
 ## 3.0.0-rc.1
 
 ### Major Changes

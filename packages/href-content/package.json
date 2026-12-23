@@ -1,6 +1,6 @@
 {
   "name": "href-content",
-  "version": "3.0.0-rc.1",
+  "version": "3.0.0-rc.2",
   "description": "Get content from link tags in an HTML document.",
   "main": "index.js",
   "files": [
@@ -18,7 +18,7 @@
   "license": "MIT",
   "homepage": "https://github.com/jonkemp/inline-css/tree/master/packages/href-content",
   "dependencies": {
-    "remote-content": "^5.0.0-rc.1",
+    "remote-content": "^5.0.0-rc.2",
     "ipaddr.js": "^2.5.0"
   },
   "engines": {

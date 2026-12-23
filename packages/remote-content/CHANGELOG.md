@@ -1,5 +1,11 @@
 # remote-content
 
+## 5.0.0-rc.2
+
+### Patch Changes
+
+- Require Axios 1.23.0 or later within the 1.x series for remote stylesheet loading.
+
 ## 5.0.0-rc.1
 
 ### Major Changes
