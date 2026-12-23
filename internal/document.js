@@ -1,4 +1,4 @@
-const { parse, serialize, serializeOuter } = require('parse5');
+const { Parser, Token, parse, serialize, serializeOuter } = require('parse5');
 const { adapter } = require('parse5-htmlparser2-tree-adapter');
 const { parseDocument } = require('htmlparser2');
 const { selectAll } = require('css-select');
@@ -6,11 +6,28 @@ const { render } = require('dom-serializer');
 const { Element, Text, isTag } = require('domhandler');
 const { appendChild, replaceElement, removeElement, textContent } = require('domutils');
 
+const tableContainers = new Set([ 'table', 'thead', 'tbody', 'tfoot', 'tr', 'colgroup' ]);
+
+// HTML moves non-whitespace text out of a table. Send only this conversion's
+// template markers through the whitespace path, preserving their actual text.
+class TemplateParser extends Parser {
+    onCharacter(token) {
+        if (tableContainers.has(this.openElements.current.name) && this.options.markers.test(token.chars)) {
+            super.onWhitespaceCharacter({ ...token, type: Token.TokenType.WHITESPACE_CHARACTER });
+            return;
+        }
+        super.onCharacter(token);
+    }
+}
+
+const parseHtml = (html, options, markers) => markers ?
+    TemplateParser.parse(html, { ...options, markers }) : parse(html, options);
+
 // Keep HTML tree construction and serialization paired. XML preserves the
 // caller's case and entity options and never synthesizes a head or body.
-exports.load = (html, options = {}) => {
+exports.load = (html, options = {}, markers) => {
     const htmlOptions = { treeAdapter: adapter, scriptingEnabled: options.scriptingEnabled !== false };
-    const root = options.xmlMode ? parseDocument(html, { ...options, recognizeSelfClosing: true }) : parse(html, htmlOptions);
+    const root = options.xmlMode ? parseDocument(html, { ...options, recognizeSelfClosing: true }) : parseHtml(html, htmlOptions, markers);
     const serializeNode = node => options.xmlMode ? render(node.children, options) : serialize(node, htmlOptions);
     const select = (selector, parent = root) => selectAll(selector, parent, {
         xmlMode: options.xmlMode,

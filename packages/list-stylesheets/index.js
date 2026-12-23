@@ -18,7 +18,7 @@ module.exports = (html, options) => {
         'lowerCaseAttributeNames',
         'recognizeCDATA',
         'recognizeSelfClosing'
-    ])));
+    ])), protectedHtml.markers);
 
     results.hrefs = [];
 
