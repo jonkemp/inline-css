@@ -1,4 +1,4 @@
-const { parse, serialize } = require('parse5');
+const { parse, serialize, serializeOuter } = require('parse5');
 const { adapter } = require('parse5-htmlparser2-tree-adapter');
 const { parseDocument } = require('htmlparser2');
 const { selectAll } = require('css-select');
@@ -73,7 +73,11 @@ exports.load = (html, options = {}) => {
 
     const query = target => new Selection(typeof target === 'string' ? select(target) : [ target ]);
 
-    query.html = () => serializeNode(root);
+    // parse5 serializes only the doctype name. The adapter also retains
+    // PUBLIC and SYSTEM identifiers on the document's directive node.
+    query.html = () => options.xmlMode ? serializeNode(root) : root.children.map(node =>
+        adapter.isDocumentTypeNode(node) ? `<${node.data}>` : serializeOuter(node, htmlOptions)
+    ).join('');
     query.documentElement = () => new Selection(root.children.filter(isTag).slice(0, 1));
     query.style = css => {
         const style = new Element('style', {});
