@@ -35,8 +35,14 @@ exports.compare = async (actual, expected) => {
         }
     } finally { await page.close(); }
 };
-exports.style = async (html, selector, property) => {
-    const page=await browser.newPage();
-    try { await page.route('**/*',r=>r.abort()); await page.setContent(html); return await page.locator(selector).evaluate((el,p)=>getComputedStyle(el).getPropertyValue(p),property); }
-    finally { await page.close(); }
+exports.style = async (html, selector, property, { width = 1024, media = 'screen' } = {}) => {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    try {
+        await page.route('**/*', route => route.abort());
+        await page.emulateMedia({ media });
+        await page.setContent(html);
+        return await page.locator(selector).evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);
+    } finally {
+        await page.close();
+    }
 };

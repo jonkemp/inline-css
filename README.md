@@ -133,7 +133,7 @@ How to resolve hrefs. **Required**.
 Type: `Boolean`  
 Default: `false`
 
-Preserves all media queries (and contained styles) within `<style></style>` tags as a refinement when `removeStyleTags` is `true`. Other styles are removed.
+Keeps media queries in `<style>` blocks when removing the original styles. A base rule moved into a `style` attribute can override a retained mobile or print rule, even when its media condition matches. See [mobile and print examples](docs/migration-5.md#mobile-and-print-overrides) for ways to preserve the intended appearance.
 
 #### options.applyWidthAttributes
 
