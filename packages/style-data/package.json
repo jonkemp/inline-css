@@ -1,6 +1,6 @@
 {
   "name": "style-data",
-  "version": "3.0.0-rc.1",
+  "version": "3.0.0-rc.2",
   "description": "Get the content of style tags.",
   "main": "index.js",
   "files": [
@@ -18,9 +18,15 @@
   "license": "MIT",
   "homepage": "https://github.com/jonkemp/inline-css/tree/master/packages/style-data",
   "dependencies": {
-    "cheerio": "^1.2.0",
     "mediaquery-text": "^2.0.0-rc.1",
-    "pick-util": "^1.1.5"
+    "pick-util": "^1.1.5",
+    "css-select": "^7.0.0",
+    "domutils": "^4.1.2",
+    "dom-serializer": "^3.2.0",
+    "htmlparser2": "^12.0.0",
+    "parse5": "^8.1.1",
+    "parse5-htmlparser2-tree-adapter": "^8.0.2",
+    "domhandler": "^6.0.1"
   },
   "engines": {
     "node": ">=22.12.0"

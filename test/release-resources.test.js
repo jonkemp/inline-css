@@ -75,7 +75,7 @@ describe('5.0 bounded resource integration', function () {
     });
     it('completion order cannot reverse stylesheet source order', async () => {
         const result = await inline(html('/delayed-red', '/blue'), opts());
-        const $ = require('cheerio').load(result);
+        const $ = require('./helpers/inspect').load(result);
         assert.equal($('p').css('color'), 'blue');
     });
     it('default load-count boundary accepts 32 and rejects 33 without I/O', async () => {

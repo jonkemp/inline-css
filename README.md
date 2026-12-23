@@ -7,7 +7,7 @@
 Inspired by the [juice](https://github.com/Automattic/juice) library.
 
 ## Features
-- Uses [cheerio](https://github.com/cheeriojs/cheerio) instead of jsdom
+- Uses parse5 for HTML and htmlparser2 for XML
 - Works on Windows
 - Preserves Doctype
 - Modular
@@ -171,9 +171,9 @@ When a data-embed attribute is present on a <style></style> tag, inline-css will
 
 This can be used to embed email client support hacks that rely on css selectors into your email templates.
 
-### cheerio options
+### Parser options
 
-Options to passed to [cheerio](https://github.com/cheeriojs/cheerio).
+Set `xmlMode: true` for XML parsing. XML self-closing elements are always recognized.
 
 ## Contributing
 

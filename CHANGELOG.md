@@ -1,6 +1,10 @@
 # Changelog
 
-## 5.0.0-rc.1 (unpublished)
+## 5.0.0-rc.2 (unpublished)
+
+Use updated HTML, XML and CSS selector libraries directly. XML self-closing elements preserve following content.
+
+## 5.0.0-rc.1
 
 Release candidate for the 16-issue scope in [proposal #158](https://github.com/jonkemp/inline-css/issues/158).
 

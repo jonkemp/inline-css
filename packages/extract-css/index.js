@@ -1,4 +1,4 @@
-const cheerio = require('cheerio');
+const { load } = require('./lib/internal/document');
 const postcss = require('postcss');
 const { protect } = require('./lib/internal/template-blocks');
 const { normalizePolicy, createContext, CONTEXT, error } = require('./lib/internal/resource-policy');
@@ -70,7 +70,7 @@ const replaceSource = (source, retained, $) => {
         if (source.kind === 'embedded') {
             source.el.removeAttr('media').text(retained);
         } else {
-            source.el.replaceWith($('<style></style>').text(retained));
+            source.el.replaceWith($.style(retained));
         }
     } else {
         source.el.remove();
@@ -97,9 +97,9 @@ const appendExtraMedia = ($, options, extraCss) => {
         const retained = mediaRules(extraCss);
 
         if (retained) {
-            const parent = options.xmlMode ? $.root().children().first() : $('head');
+            const parent = options.xmlMode ? $.documentElement() : $('head');
 
-            parent.append($('<style></style>').text(retained));
+            parent.append($.style(retained));
         }
     }
 };
@@ -116,7 +116,7 @@ module.exports = (html, options, callback) => {
     const run = async () => {
         const policy = normalizePolicy(options.resourcePolicy);
         const protectedHtml = protect(html, options.codeBlocks);
-        const $ = cheerio.load(protectedHtml.html, options);
+        const $ = load(protectedHtml.html, options);
         const context = createContext(policy);
 
         try {

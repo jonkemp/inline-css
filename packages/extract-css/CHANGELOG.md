@@ -1,5 +1,14 @@
 # extract-css
 
+## 4.0.0-rc.2
+
+### Patch Changes
+
+- Use updated HTML, XML and selector dependencies directly to resolve parser advisories.
+- Updated dependencies
+  - list-stylesheets@3.0.0-rc.2
+  - style-data@3.0.0-rc.2
+
 ## 4.0.0-rc.1
 
 ### Major Changes

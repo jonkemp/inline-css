@@ -1,6 +1,6 @@
 /* eslint-disable */
 const assert=require('node:assert/strict');
-const cheerio=require('cheerio');
+const inspect=require('./helpers/inspect');
 const inline=require('../');
 const {protect}=require('../internal/template-blocks');
 const list=require('list-stylesheets');
@@ -9,13 +9,13 @@ const run=(html,opts={})=>inline(html,{url:'https://example.test/email',...opts}
 describe('5.0 option and media combinations',()=>{
     for(const media of ['', 'all', ' ALL ']){
         it(`inlines unconditional media ${JSON.stringify(media)}`,async()=>{
-            const $=cheerio.load(await run(`<style media="${media}">p{color:red}</style><p>x</p>`));
+            const $=inspect.load(await run(`<style media="${media}">p{color:red}</style><p>x</p>`));
             assert.equal($('p').css('color'),'red');
         });
     }
     for(const media of ['print','screen','(max-width:600px)']){
         it(`omits removed conditional ${media} without preservation`,async()=>{
-            const $=cheerio.load(await run(`<style media="${media}">p{color:red}</style><p>x</p>`));
+            const $=inspect.load(await run(`<style media="${media}">p{color:red}</style><p>x</p>`));
             assert.equal($('p').attr('style'),undefined);
             assert.equal($('style').length,0);
         });
@@ -29,18 +29,18 @@ describe('5.0 option and media combinations',()=>{
         assert.match(await run('<style></style><p class="x">x</p>',{removeStyleTags:false,removeHtmlSelectors:true}),/<p class="x">x/);
     });
     it('does not duplicate preserved media from a retained style tag',async()=>{
-        const $=cheerio.load(await run('<style>@media print{p{color:red}}</style><p>x</p>',{removeStyleTags:false,preserveMediaQueries:true}));
+        const $=inspect.load(await run('<style>@media print{p{color:red}}</style><p>x</p>',{removeStyleTags:false,preserveMediaQueries:true}));
         assert.equal($('style').length,1);
         assert.equal(($('style').text().match(/@media/g)||[]).length,1);
     });
     it('keeps both media attribute and contained media conditions',async()=>{
-        const $=cheerio.load(await run('<style media="print">@media(min-width:1px){p{color:red}}</style><p>x</p>',{preserveMediaQueries:true}));
+        const $=inspect.load(await run('<style media="print">@media(min-width:1px){p{color:red}}</style><p>x</p>',{preserveMediaQueries:true}));
         assert.match($('style').text(),/@media print/);
         assert.match($('style').text(),/@media\s*\(min-width:1px\)/);
         assert.equal($('p').attr('style'),undefined);
     });
     it('preserves existing embedded media even when style application is disabled', async () => {
-        const $=cheerio.load(await run('<style>@media print{p{color:red}}</style><p>x</p>', {applyStyleTags:false,preserveMediaQueries:true}));
+        const $=inspect.load(await run('<style>@media print{p{color:red}}</style><p>x</p>', {applyStyleTags:false,preserveMediaQueries:true}));
         assert.match($('style').text(), /@media print/);
         assert.equal($('p').attr('style'), undefined);
     });
@@ -56,7 +56,7 @@ describe('5.0 option and media combinations',()=>{
     });
     for (const selector of ['p:nth-child(foo)', 'p:nth-child()', 'p:nth-of-type(2n+)']) {
         it(`skips known invalid selector ${selector} without hiding valid rules`, async () => {
-            const $ = cheerio.load(await run(`<style>${selector}{color:red}p{color:blue}</style><p>x</p>`));
+            const $ = inspect.load(await run(`<style>${selector}{color:red}p{color:blue}</style><p>x</p>`));
             assert.equal($('p').css('color'), 'blue');
         });
     }

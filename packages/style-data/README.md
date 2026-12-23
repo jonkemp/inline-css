@@ -63,9 +63,9 @@ When a data-embed attribute is present on a <style></style> tag, style-data will
 
 This can be used to embed email client support hacks that rely on css selectors into your email templates.
 
-### cheerio options
+### Parser options
 
-Options to passed to [cheerio](https://github.com/cheeriojs/cheerio).
+Set `xmlMode: true` for XML parsing. XML self-closing elements are always recognized.
 
 ## Credit
 

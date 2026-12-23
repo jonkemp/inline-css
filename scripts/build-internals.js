@@ -3,12 +3,12 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const consumers = {
-    'inline-css': [ 'resource-policy', 'template-blocks' ],
-    'extract-css': [ 'resource-policy', 'template-blocks' ],
+    'inline-css': [ 'resource-policy', 'template-blocks', 'document' ],
+    'extract-css': [ 'resource-policy', 'template-blocks', 'document' ],
     'href-content': [ 'resource-policy' ],
     'remote-content': [ 'resource-policy' ],
-    'list-stylesheets': [ 'template-blocks' ],
-    'style-data': [ 'template-blocks' ]
+    'list-stylesheets': [ 'template-blocks', 'document' ],
+    'style-data': [ 'template-blocks', 'document' ]
 };
 
 const buildConsumer = name => {
