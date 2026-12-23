@@ -37,3 +37,25 @@ describe('template directives in tables (#119)', () => {
         assert.match(out, /outside<table>/);
     });
 });
+
+describe('XML style comments (#54)', () => {
+    const xml = { ...options, xmlMode: true };
+    const css = '/*! Author <author@example.org> */p{color:red}';
+    const input = '<root><style/><style type="text/css">' + css + '</style><p>Hi</p></root>';
+
+    it('inlines CSS after an angle-bracketed address in a comment', async () => {
+        assert.equal(await inline(input, xml), '<root><p style="color: red;">Hi</p></root>');
+    });
+
+    it('keeps the original comment without inventing a closing tag', async () => {
+        const out = await inline(input, { ...xml, removeStyleTags: false });
+        assert.ok(out.includes('>' + css + '</style>'), out);
+        assert.doesNotMatch(out, /<\/author/);
+    });
+});
+
+it('keeps pdf2htmlEX script comments and comparisons intact in XML mode (#54)', async () => {
+    const script = '<script>/* Author <author@example.org> */for(i=0;i<n;i++){run(i);}</script>';
+    const input = '<root>' + script + '<p>Following</p></root>';
+    assert.equal(await inline(input, { ...options, xmlMode: true }), input);
+});

@@ -23,11 +23,75 @@ class TemplateParser extends Parser {
 const parseHtml = (html, options, markers) => markers ?
     TemplateParser.parse(html, { ...options, markers }) : parse(html, options);
 
+// pdf2htmlEX emits addresses like <author@example.org> inside CSS and JS comments.
+// In XML mode these become elements with synthetic end tags in the output.
+const startsInComment = node => {
+    const before = node.prev?.data;
+
+    return isTag(node) && before && before.lastIndexOf('/*') > before.lastIndexOf('*/');
+};
+
+const rawElements = root => selectAll('style,script', root, { xmlMode: true });
+
+const rawBody = (html, node) => {
+    if (!node.children.some(startsInComment)) {
+        return null;
+    }
+    const start = node.children[0].startIndex;
+    const endTag = new RegExp(`</${node.name}\\s*>`, 'ig');
+
+    endTag.lastIndex = start;
+    const match = endTag.exec(html);
+
+    return match && { start, end: match.index };
+};
+
+// A malformed subtree can swallow following siblings. Replace its contents
+// with equal-length spaces so opening tag offsets survive the second parse.
+const maskBodies = (html, root, bodies) => {
+    const parts = [];
+    let offset = 0;
+
+    for (const node of rawElements(root)) {
+        const body = node.startIndex >= offset && rawBody(html, node);
+
+        if (body) {
+            parts.push(html.slice(offset, body.start), ' '.repeat(body.end - body.start));
+            bodies.set(node.startIndex, html.slice(body.start, body.end));
+            offset = body.end;
+        }
+    }
+    return parts.join('') + html.slice(offset);
+};
+
+const parseXml = (html, options) => {
+    const settings = { ...options, recognizeSelfClosing: true, withStartIndices: true };
+    const root = parseDocument(html, settings);
+
+    if (!html.includes('/*')) {
+        return root;
+    }
+    const bodies = new Map();
+    const masked = maskBodies(html, root, bodies);
+
+    if (!bodies.size) {
+        return root;
+    }
+    const repaired = parseDocument(masked, settings);
+
+    for (const node of rawElements(repaired)) {
+        if (bodies.has(node.startIndex)) {
+            node.children[0].data = bodies.get(node.startIndex);
+        }
+    }
+    return repaired;
+};
+
 // Keep HTML tree construction and serialization paired. XML preserves the
 // caller's case and entity options and never synthesizes a head or body.
 exports.load = (html, options = {}, markers) => {
     const htmlOptions = { treeAdapter: adapter, scriptingEnabled: options.scriptingEnabled !== false };
-    const root = options.xmlMode ? parseDocument(html, { ...options, recognizeSelfClosing: true }) : parseHtml(html, htmlOptions, markers);
+    const root = options.xmlMode ? parseXml(html, options) : parseHtml(html, htmlOptions, markers);
     const serializeNode = node => options.xmlMode ? render(node.children, options) : serialize(node, htmlOptions);
     const select = (selector, parent = root) => selectAll(selector, parent, {
         xmlMode: options.xmlMode,
