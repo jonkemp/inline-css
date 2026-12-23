@@ -5,6 +5,7 @@
   "main": "index.js",
   "files": [
     "index.js",
+    "media-cascade.js",
     "lib/internal/"
   ],
   "repository": "https://github.com/jonkemp/inline-css/tree/master/packages/extract-css",

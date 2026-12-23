@@ -71,3 +71,23 @@ describe('preserved media rules (#162)', function () {
         await check(input, '#probe', 'color', print, blue, blue);
     });
 });
+
+describe('opt-in media cascade (#162)', function () {
+    const assert = require('node:assert/strict');
+    this.timeout(15000);
+    before(() => browser.start());
+    after(() => browser.close());
+    for (const [name, input, property, conditions] of [
+        ['mobile width', '<style>.card{width:600px}@media(max-width:480px){.card{width:300px}}</style><div class="card">Receipt</div>', 'width', [{width:1024}, {width:375}]],
+        ['print color', '<style>#probe{color:red}</style><style media="print">#probe{color:green}</style><p id="probe">Probe</p>', 'color', [{media:'screen'}, {media:'print'}]],
+        ['author inline color', '<style>p{color:red}</style><style media="print">p{color:green}</style><p style="color:blue">Probe</p>', 'color', [{media:'print'}]]
+    ]) {
+        it('preserves ' + name, async () => {
+            const out = await inline(input, {url:'https://example.test/', preserveMediaCascade:true});
+            for (const condition of conditions) {
+                const read = html => browser.style(html, 'body > :first-child', property, condition);
+                assert.equal(await read(out), await read(input));
+            }
+        });
+    }
+});
