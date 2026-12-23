@@ -1,4 +1,4 @@
-const { parse, serialize } = require('parse5');
+const { Parser, Token, parse, serialize, serializeOuter } = require('parse5');
 const { adapter } = require('parse5-htmlparser2-tree-adapter');
 const { parseDocument } = require('htmlparser2');
 const { selectAll } = require('css-select');
@@ -6,11 +6,92 @@ const { render } = require('dom-serializer');
 const { Element, Text, isTag } = require('domhandler');
 const { appendChild, replaceElement, removeElement, textContent } = require('domutils');
 
+const tableContainers = new Set([ 'table', 'thead', 'tbody', 'tfoot', 'tr', 'colgroup' ]);
+
+// HTML moves non-whitespace text out of a table. Send only this conversion's
+// template markers through the whitespace path, preserving their actual text.
+class TemplateParser extends Parser {
+    onCharacter(token) {
+        if (tableContainers.has(this.openElements.current.name) && this.options.markers.test(token.chars)) {
+            super.onWhitespaceCharacter({ ...token, type: Token.TokenType.WHITESPACE_CHARACTER });
+            return;
+        }
+        super.onCharacter(token);
+    }
+}
+
+const parseHtml = (html, options, markers) => markers ?
+    TemplateParser.parse(html, { ...options, markers }) : parse(html, options);
+
+// pdf2htmlEX emits addresses like <author@example.org> inside CSS and JS comments.
+// In XML mode these become elements with synthetic end tags in the output.
+const startsInComment = node => {
+    const before = node.prev?.data;
+
+    return isTag(node) && before && before.lastIndexOf('/*') > before.lastIndexOf('*/');
+};
+
+const rawElements = root => selectAll('style,script', root, { xmlMode: true });
+
+const rawBody = (html, node) => {
+    if (!node.children.some(startsInComment)) {
+        return null;
+    }
+    const start = node.children[0].startIndex;
+    const endTag = new RegExp(`</${node.name}\\s*>`, 'ig');
+
+    endTag.lastIndex = start;
+    const match = endTag.exec(html);
+
+    return match && { start, end: match.index };
+};
+
+// A malformed subtree can swallow following siblings. Replace its contents
+// with equal-length spaces so opening tag offsets survive the second parse.
+const maskBodies = (html, root, bodies) => {
+    const parts = [];
+    let offset = 0;
+
+    for (const node of rawElements(root)) {
+        const body = node.startIndex >= offset && rawBody(html, node);
+
+        if (body) {
+            parts.push(html.slice(offset, body.start), ' '.repeat(body.end - body.start));
+            bodies.set(node.startIndex, html.slice(body.start, body.end));
+            offset = body.end;
+        }
+    }
+    return parts.join('') + html.slice(offset);
+};
+
+const parseXml = (html, options) => {
+    const settings = { ...options, recognizeSelfClosing: true, withStartIndices: true };
+    const root = parseDocument(html, settings);
+
+    if (!html.includes('/*')) {
+        return root;
+    }
+    const bodies = new Map();
+    const masked = maskBodies(html, root, bodies);
+
+    if (!bodies.size) {
+        return root;
+    }
+    const repaired = parseDocument(masked, settings);
+
+    for (const node of rawElements(repaired)) {
+        if (bodies.has(node.startIndex)) {
+            node.children[0].data = bodies.get(node.startIndex);
+        }
+    }
+    return repaired;
+};
+
 // Keep HTML tree construction and serialization paired. XML preserves the
 // caller's case and entity options and never synthesizes a head or body.
-exports.load = (html, options = {}) => {
+exports.load = (html, options = {}, markers) => {
     const htmlOptions = { treeAdapter: adapter, scriptingEnabled: options.scriptingEnabled !== false };
-    const root = options.xmlMode ? parseDocument(html, { ...options, recognizeSelfClosing: true }) : parse(html, htmlOptions);
+    const root = options.xmlMode ? parseXml(html, options) : parseHtml(html, htmlOptions, markers);
     const serializeNode = node => options.xmlMode ? render(node.children, options) : serialize(node, htmlOptions);
     const select = (selector, parent = root) => selectAll(selector, parent, {
         xmlMode: options.xmlMode,
@@ -73,7 +154,11 @@ exports.load = (html, options = {}) => {
 
     const query = target => new Selection(typeof target === 'string' ? select(target) : [ target ]);
 
-    query.html = () => serializeNode(root);
+    // parse5 serializes only the doctype name. The adapter also retains
+    // PUBLIC and SYSTEM identifiers on the document's directive node.
+    query.html = () => options.xmlMode ? serializeNode(root) : root.children.map(node =>
+        adapter.isDocumentTypeNode(node) ? `<${node.data}>` : serializeOuter(node, htmlOptions)
+    ).join('');
     query.documentElement = () => new Selection(root.children.filter(isTag).slice(0, 1));
     query.style = css => {
         const style = new Element('style', {});

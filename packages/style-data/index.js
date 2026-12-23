@@ -59,7 +59,7 @@ const extract = (html, options) => {
         'lowerCaseAttributeNames',
         'recognizeCDATA',
         'recognizeSelfClosing'
-    ])));
+    ])), protectedHtml.markers);
 
     results.css = [];
 

@@ -116,7 +116,7 @@ module.exports = (html, options, callback) => {
     const run = async () => {
         const policy = normalizePolicy(options.resourcePolicy);
         const protectedHtml = protect(html, options.codeBlocks);
-        const $ = load(protectedHtml.html, options);
+        const $ = load(protectedHtml.html, options, protectedHtml.markers);
         const context = createContext(policy);
 
         try {

@@ -62,6 +62,7 @@ exports.protect = (html, codeBlocks = {}) => {
 
     return {
         html: output,
+        markers: saved.length ? new RegExp(`^(?:${prefix}n[0-9]+end)+$`) : null,
         restore: value => value.replace(new RegExp(`${prefix}n(\\d+)end(?:="")?`, 'gi'), (match, index) => saved[Number(index)] ?? match)
     };
 };
