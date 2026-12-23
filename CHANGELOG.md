@@ -1,6 +1,13 @@
 # Changelog
 
-## 5.0.0-rc.2 (unpublished)
+## 5.0.0-rc.3
+
+- Preserve PUBLIC and SYSTEM identifiers in HTML doctypes (#130).
+- Keep template conditions around the correct table rows and cells (#119).
+- Handle angle-bracketed addresses in XML-mode style and script comments from pdf2htmlEX (#54).
+- Raise the Axios minimum for remote stylesheets to 1.23.0 (#164).
+
+## 5.0.0-rc.2
 
 Use updated HTML, XML and CSS selector libraries directly. XML self-closing elements preserve following content.
 

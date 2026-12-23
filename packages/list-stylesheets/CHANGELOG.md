@@ -1,5 +1,11 @@
 # list-stylesheets
 
+## 3.0.0-rc.3
+
+### Patch Changes
+
+- 6cfdc32: Preserve external HTML doctype identifiers, template blocks between table rows and cells, and angle-bracketed addresses in XML-mode style and script comments.
+
 ## 3.0.0-rc.2
 
 ### Patch Changes

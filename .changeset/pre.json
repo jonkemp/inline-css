@@ -11,7 +11,9 @@
     "style-data": "2.0.2"
   },
   "changesets": [
+    "email-document-preservation",
     "patched-parsers",
-    "release-five"
+    "release-five",
+    "remote-content-axios"
   ]
 }
