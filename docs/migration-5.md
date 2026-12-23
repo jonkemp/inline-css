@@ -89,6 +89,35 @@ const result = await inlineCss(
 
 `removeHtmlSelectors: true` rejects when nonempty CSS or a stylesheet link remains, including media queries, `data-embed` or explicitly retained tags. Keep selectors when preserving CSS, or remove that CSS before requesting cleanup. Empty retained style blocks alone do not conflict.
 
+### Mobile and print overrides
+
+`preserveMediaQueries` keeps the conditional CSS. Moving the base declaration into a `style` attribute changes which declaration wins. For example, this card starts at 600px and shrinks to 300px on a narrow screen.
+
+```html
+<style>
+  .card { width: 600px }
+  @media (max-width: 480px) { .card { width: 300px } }
+</style>
+<div class="card">Receipt</div>
+```
+
+After conversion, the card has `style="width: 600px;"`. That inline width wins over the normal media rule even at a viewport width of 375px. This behavior also occurs in 4.0.3.
+
+Choose based on what your email clients support.
+
+- **Keep the inline fallback.** If the mobile width should override a normal inline width, use `.card { width: 300px !important }` inside the media query. Apply this selectively. It can also override a width you set by hand.
+- **Keep the base rule in the stylesheet.** Put the conflicting base rule in a separate `<style data-embed>` block. This preserves normal stylesheet precedence in clients that retain style blocks. Clients that strip those blocks lose that base styling.
+
+For example, with `preserveMediaQueries: true`, this message stays red on screen and turns green in print in Chromium.
+
+```html
+<style data-embed>#probe { color: red }</style>
+<style media="print">#probe { color: green }</style>
+<p id="probe">Receipt</p>
+```
+
+Check the rendered result in your target clients. See [issue #162](https://github.com/jonkemp/inline-css/issues/162) for the browser comparisons.
+
 ## Template blocks
 
 EJS (`<%` / `%>`) and HBS (`{{` / `}}`) remain defaults. Custom definitions extend them. Delimiters are literal nonempty strings rather than regular expressions:
