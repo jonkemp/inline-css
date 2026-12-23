@@ -1,18 +1,25 @@
 {
   "name": "inline-css",
-  "version": "5.0.0-rc.1",
+  "version": "5.0.0-rc.2",
   "description": "Inline css into an html file.",
   "main": "index.js",
   "workspaces": [
     "packages/*"
   ],
   "dependencies": {
-    "cheerio": "^1.2.0",
     "css-rules": "^2.0.0-rc.1",
-    "extract-css": "^4.0.0-rc.1",
+    "extract-css": "^4.0.0-rc.2",
     "specificity": "^1.0.0",
     "postcss-selector-parser": "^7.2.0",
-    "ipaddr.js": "^2.5.0"
+    "ipaddr.js": "^2.5.0",
+    "css-select": "^7.0.0",
+    "domutils": "^4.1.2",
+    "dom-serializer": "^3.2.0",
+    "htmlparser2": "^12.0.0",
+    "parse5": "^8.1.1",
+    "parse5-htmlparser2-tree-adapter": "^8.0.2",
+    "domhandler": "^6.0.1",
+    "postcss": "^8.5.32"
   },
   "devDependencies": {
     "@babel/core": "^7.26.7",

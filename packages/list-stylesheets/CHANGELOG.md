@@ -1,5 +1,11 @@
 # list-stylesheets
 
+## 3.0.0-rc.2
+
+### Patch Changes
+
+- Use updated HTML, XML and selector dependencies directly to resolve parser advisories.
+
 ## 3.0.0-rc.1
 
 ### Major Changes

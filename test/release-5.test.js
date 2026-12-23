@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const cheerio = require('cheerio');
+const inspect = require('./helpers/inspect');
 const inline = require('../');
 
 describe('5.0 release regressions', function () {
@@ -13,7 +13,7 @@ describe('5.0 release regressions', function () {
     after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const options = extra => ({ url: 'https://example.test/email.html', ...extra });
     const run = (html, extra) => inline(html, options(extra));
-    const dom = html => cheerio.load(html);
+    const dom = html => inspect.load(html);
     function sheet(css, filename = 'style.css') {
         const file = path.join(dir, filename);
         fs.writeFileSync(file, css);

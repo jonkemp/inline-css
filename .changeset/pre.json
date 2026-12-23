@@ -11,6 +11,7 @@
     "style-data": "2.0.2"
   },
   "changesets": [
+    "patched-parsers",
     "release-five"
   ]
 }

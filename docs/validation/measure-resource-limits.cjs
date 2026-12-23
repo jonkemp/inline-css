@@ -1,10 +1,11 @@
-/* Analysis harness for the 5.0 proposal; does not implement/enforce its limits. */
+/* Profile fixtures and local email samples using the current release defaults. */
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { pathToFileURL, fileURLToPath } = require('node:url');
 const { performance } = require('node:perf_hooks');
-const cheerio = require('cheerio');
+const { load } = require('../../internal/document');
+const { Element } = require('domhandler');
 const inlineCss = require('../../');
 
 const sampleRoot = process.argv[2];
@@ -23,7 +24,7 @@ function walk(dir) {
 }
 
 async function measure(name, html, baseUrl, resolveHref, category) {
-    const $ = cheerio.load(html);
+    const $ = load(html);
     const embedded = $('style').toArray().map(el => $(el).html() || '');
     const hrefs = $('link[rel="stylesheet"]').toArray().map(el => $(el).attr('href'));
     const loaded = hrefs.map(href => resolveHref(href));
@@ -86,11 +87,13 @@ async function measure(name, html, baseUrl, resolveHref, category) {
             await measure(`${sample.repo}/${sample.path}`, html, base, resolve, 'public-email');
             // Derived workload: same real embedded CSS, served as local stylesheets.
             // This tests the resource-size/count projection, not real network latency.
-            const $ = cheerio.load(html);
+            const $ = load(html);
             $('style').each((i, el) => {
                 const file = path.join(scratch, `${sample.localFile}-${i}.css`);
                 fs.writeFileSync(file, $(el).html() || '');
-                $(el).replaceWith($('<link rel="stylesheet">').attr('href', pathToFileURL(file).href));
+                const link = new Element('link', { rel: 'stylesheet', href: pathToFileURL(file).href });
+                link.namespace = 'http://www.w3.org/1999/xhtml';
+                $(el).replaceWith(link);
             });
             await measure(`${sample.repo}/${sample.path} (externalized embedded CSS)`, $.html(), base, href => href.startsWith('file:') ? fileURLToPath(href) : resolve(href), 'derived-local-load');
         }

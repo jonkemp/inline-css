@@ -48,9 +48,9 @@ Default: `{ EJS: { start: '<%', end: '%>' }, HBS: { start: '{{', end: '}}' } }`
 
 An object where each value has a `start` and `end` to specify fenced code blocks that should be ignored during parsing. For example, Handlebars (hbs) templates are `HBS: {start: '{{', end: '}}'}`. Note that `codeBlocks` is a dictionary which can contain many different code blocks, so don't do `codeBlocks: {...}` do `codeBlocks.myBlock = {...}`.
 
-### cheerio options
+### Parser options
 
-Options to passed to [cheerio](https://github.com/cheeriojs/cheerio).
+Set `xmlMode: true` for XML parsing. XML self-closing elements are always recognized.
 
 ## Credit
 
