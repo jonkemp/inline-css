@@ -103,7 +103,11 @@ const result = await inlineCss(
 
 After conversion, the card has `style="width: 600px;"`. That inline width wins over the normal media rule even at a viewport width of 375px. This behavior also occurs in 4.0.3.
 
-Choose based on what your email clients support.
+With `preserveMediaCascade: true`, the two width rules stay together in the stylesheet. This option also enables media preservation. At 375px the card remains 300px wide. A separate color declaration still inlines if no media rule sets color. An existing inline width keeps its original priority.
+
+The option collects properties from media queries and media-qualified sources, including authorized linked styles and `extraCss`. It groups standard properties by the part before the first hyphen so that, for example, a mobile `margin-left` also keeps a base `margin`. Custom property names are case sensitive. Matching applies across the document, so unrelated selectors can also keep those properties in style blocks. This is a conservative grouping for ordinary top-level rules, not a complete expansion of every CSS shorthand or nested at-rule. Keep selectors intact. Clients that strip style blocks lose the retained declarations.
+
+If you prefer to control individual rules, choose based on what your email clients support.
 
 - **Keep the inline fallback.** If the mobile width should override a normal inline width, use `.card { width: 300px !important }` inside the media query. Apply this selectively. It can also override a width you set by hand.
 - **Keep the base rule in the stylesheet.** Put the conflicting base rule in a separate `<style data-embed>` block. This preserves normal stylesheet precedence in clients that retain style blocks. Clients that strip those blocks lose that base styling.
@@ -117,6 +121,21 @@ For example, with `preserveMediaQueries: true`, this message stays red on screen
 ```
 
 Check the rendered result in your target clients. See [issue #162](https://github.com/jonkemp/inline-css/issues/162) for the browser comparisons.
+
+## Static CSS variables
+
+Set `resolveCssVariables: true` to substitute static `var()` references in inline property values. The default is `false`.
+
+```js
+const html = await inlineCss(
+    '<style>:root{--tone:#225588}p{color:var(--tone,black)}</style><p>Hello</p>',
+    { url: 'https://example.com/email.html', resolveCssVariables: true }
+);
+```
+
+The paragraph receives `color: #225588`. Local custom properties, inherited definitions, declaration priority and nested fallbacks are supported. Quoted text and the custom property definitions themselves stay intact. A missing name without a fallback, a circular dependency, or a variable defined in a retained style block leaves the consuming value unchanged. Expansion is bounded to 64 value visits and 65,536 total input characters per declaration.
+
+Use this for static templates. It cannot predict later script changes, unprocessed external styles, or registered custom property behavior. Resolving variables does not translate newer color or layout syntax into legacy equivalents.
 
 ## Template blocks
 

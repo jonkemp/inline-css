@@ -8,6 +8,8 @@ const defaults = {
     applyLinkTags: true,
     removeLinkTags: true,
     preserveMediaQueries: false,
+    preserveMediaCascade: false,
+    resolveCssVariables: false,
     removeHtmlSelectors: false,
     applyWidthAttributes: false,
     applyTableAttributes: false,
@@ -25,7 +27,7 @@ const defaults = {
 
 
 const validateBooleans = options => {
-    for (const key of [ 'applyStyleTags', 'removeStyleTags', 'applyLinkTags', 'removeLinkTags', 'preserveMediaQueries', 'removeHtmlSelectors', 'applyWidthAttributes', 'applyTableAttributes', 'xmlMode', 'decodeEntities', 'lowerCaseTags', 'lowerCaseAttributeNames', 'recognizeCDATA', 'recognizeSelfClosing' ]) {
+    for (const key of [ 'applyStyleTags', 'removeStyleTags', 'applyLinkTags', 'removeLinkTags', 'preserveMediaQueries', 'preserveMediaCascade', 'resolveCssVariables', 'removeHtmlSelectors', 'applyWidthAttributes', 'applyTableAttributes', 'xmlMode', 'decodeEntities', 'lowerCaseTags', 'lowerCaseAttributeNames', 'recognizeCDATA', 'recognizeSelfClosing' ]) {
         if (typeof options[key] !== 'boolean') {
             throw error('INVALID_OPTIONS', `options.${key} must be a boolean`);
         }

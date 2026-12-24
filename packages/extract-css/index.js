@@ -1,4 +1,5 @@
 const { load } = require('./lib/internal/document');
+const mediaCascade = require('./media-cascade');
 const postcss = require('postcss');
 const { protect } = require('./lib/internal/template-blocks');
 const { normalizePolicy, createContext, CONTEXT, error } = require('./lib/internal/resource-policy');
@@ -65,12 +66,18 @@ const retainedCss = (source, options) => {
     }
     return '';
 };
+const styleElement = ($, text) => {
+    if (/<\/style[\s/>]/i.test(text)) {
+        throw error('INVALID_OPTIONS', 'Cannot embed a closing style tag in CSS');
+    }
+    return $.style(text);
+};
 const replaceSource = (source, retained, $) => {
     if (retained.trim()) {
         if (source.kind === 'embedded') {
             source.el.removeAttr('media').text(retained);
         } else {
-            source.el.replaceWith($.style(retained));
+            source.el.replaceWith(styleElement($, retained));
         }
     } else {
         source.el.remove();
@@ -92,15 +99,17 @@ const serializeSource = (source, { $, options, css }) => {
     }
 };
 
+const appendStyle = ($, options, retained) => {
+    if (retained) {
+        const parent = options.xmlMode ? $.documentElement() : $('head');
+
+        parent.append(styleElement($, retained));
+    }
+};
+
 const appendExtraMedia = ($, options, extraCss) => {
     if (options.preserveMediaQueries && extraCss.trim()) {
-        const retained = mediaRules(extraCss);
-
-        if (retained) {
-            const parent = options.xmlMode ? $.documentElement() : $('head');
-
-            parent.append($.style(retained));
-        }
+        appendStyle($, options, mediaRules(extraCss));
     }
 };
 const appendExtraCss = ($, options, css) => {
@@ -112,7 +121,40 @@ const appendExtraCss = ($, options, css) => {
     appendExtraMedia($, options, extraCss);
 };
 
-module.exports = (html, options, callback) => {
+const splitSource = (source, { split, $, options, css }) => {
+    if (!source.apply || conditional(source.media)) {
+        serializeSource(source, { $, options, css });
+        return;
+    }
+    const { inline, retained } = split(source);
+
+    css.push(inline);
+    if (source.remove) {
+        replaceSource(source, retained, $);
+    }
+};
+
+const extractSources = (sources, $, options) => {
+    const css = [];
+
+    if (options.preserveMediaCascade) {
+        const extra = { css: options.extraCss, apply: true };
+        const split = mediaCascade([ ...sources, extra ], $, conditional);
+
+        sources.forEach(source => splitSource(source, { split, $, options, css }));
+        const { inline, retained } = split(extra);
+
+        css.push(inline);
+        appendStyle($, options, retained);
+    } else {
+        sources.forEach(source => serializeSource(source, { $, options, css }));
+        appendExtraCss($, options, css);
+    }
+    return css;
+};
+
+module.exports = (html, settings, callback) => {
+    const options = settings.preserveMediaCascade ? { ...settings, preserveMediaQueries: true } : settings;
     const run = async () => {
         const policy = normalizePolicy(options.resourcePolicy);
         const protectedHtml = protect(html, options.codeBlocks);
@@ -123,12 +165,7 @@ module.exports = (html, options, callback) => {
             const sources = collectSources($, options);
 
             await loadSources(sources, options, context);
-            const css = [];
-
-            for (const source of sources) {
-                serializeSource(source, { $, options, css });
-            }
-            appendExtraCss($, options, css);
+            const css = extractSources(sources, $, options);
             const hasRetainedCss = $('style').toArray().some(el => ($(el).html() || '').trim()) || $('link').toArray().some(el => stylesheet($(el)));
 
             return { html: protectedHtml.restore($.html()), css: protectedHtml.restore(css.join('\n')), metadata: { hasRetainedCss } };
