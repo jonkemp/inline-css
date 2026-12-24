@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.0.0-rc.4
+
+- Add `preserveMediaCascade` to keep competing base styles in stylesheets for responsive layouts and print (#162). Clients that remove style blocks lose these declarations.
+- Add `resolveCssVariables` to substitute static CSS variables in inline declarations (#125). Both new options default to false.
+- Document body-scoped resets for avoiding styles on metadata (#121).
+- Reject literal closing style tags when creating style elements from linked or extra CSS.
+
 ## 5.0.0-rc.3
 
 - Preserve PUBLIC and SYSTEM identifiers in HTML doctypes (#130).

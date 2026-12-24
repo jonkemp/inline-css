@@ -13,6 +13,7 @@
   "changesets": [
     "email-document-preservation",
     "patched-parsers",
+    "preserve-media-cascade",
     "release-five",
     "remote-content-axios"
   ]
