@@ -1,6 +1,6 @@
 {
   "name": "inline-css",
-  "version": "5.0.0-rc.3",
+  "version": "5.0.0-rc.4",
   "description": "Inline css into an html file.",
   "main": "index.js",
   "workspaces": [
@@ -8,7 +8,7 @@
   ],
   "dependencies": {
     "css-rules": "^2.0.0-rc.1",
-    "extract-css": "^4.0.0-rc.3",
+    "extract-css": "^4.0.0-rc.4",
     "specificity": "^1.0.0",
     "postcss-selector-parser": "^7.2.0",
     "ipaddr.js": "^2.5.0",

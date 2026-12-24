@@ -1,5 +1,11 @@
 # extract-css
 
+## 4.0.0-rc.4
+
+### Minor Changes
+
+- 8068680: Add opt-in preserveMediaCascade to keep base declarations that compete with media queries in stylesheets, preserving their order and priority.
+
 ## 4.0.0-rc.3
 
 ### Patch Changes
