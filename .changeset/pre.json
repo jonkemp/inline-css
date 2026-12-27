@@ -12,6 +12,7 @@
   },
   "changesets": [
     "email-document-preservation",
+    "html-fragments",
     "patched-parsers",
     "preserve-media-cascade",
     "release-five",

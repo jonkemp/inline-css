@@ -1,5 +1,14 @@
 # extract-css
 
+## 4.0.0-rc.5
+
+### Patch Changes
+
+- Parse HTML partials in a fragment context to preserve standalone rows, cells and conditional comments without adding document wrappers. Keep explicit HTML documents and XML on their existing parsing paths.
+- Updated dependencies
+  - list-stylesheets@3.0.0-rc.4
+  - style-data@3.0.0-rc.4
+
 ## 4.0.0-rc.4
 
 ### Minor Changes
