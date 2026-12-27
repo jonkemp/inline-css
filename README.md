@@ -1,4 +1,4 @@
-# inline-css [![npm](http://img.shields.io/npm/v/inline-css.svg?style=flat)](https://badge.fury.io/js/inline-css) ![Build Status](https://github.com/jonkemp/inline-css/actions/workflows/main.yml/badge.svg?branch=master) [![Coverage Status](https://coveralls.io/repos/jonkemp/inline-css/badge.svg?branch=master&service=github)](https://coveralls.io/github/jonkemp/inline-css?branch=master)
+# inline-css [![npm](http://img.shields.io/npm/v/inline-css.svg?style=flat)](https://badge.fury.io/js/inline-css) ![Build Status](https://github.com/jonkemp/inline-css/actions/workflows/main.yml/badge.svg?branch=master)
 
 [![NPM](https://nodei.co/npm/inline-css.png?downloads=true)](https://nodei.co/npm/inline-css/)
 
@@ -213,3 +213,26 @@ Requires Node.js **22.12+**. External stylesheets now require explicit permissio
 ## Internal helper build
 
 Shared policy and template code lives in `internal/` and is bundled into the existing package tarballs. No additional helper packages are published. Run `npm run build` for direct use from a checkout; `npm test` and the package prepack hooks build automatically. Generated `lib/internal/` files are ignored by Git.
+
+## Coverage
+
+Use Node 24 with full Git history. Run `npm run coverage:gate` for a fresh
+suite and both checks, `npm run coverage` for reports alone, or
+`npm run test:coverage-gate` for policy fixtures.
+
+The inventory covers the root entry point, library, workspace packages
+and shared helpers. The pretest build copies helpers into each consumer.
+The reporter checks the copies against `internal/` and merges their hits
+at the original paths. Tests and release tooling are excluded.
+The c8 line floor is 1374/1428, measured using the tests from `105e9d5`.
+The old nyc count was 1370/1766. The providers count lines differently.
+At least 80% of changed code lines must have hits. Blanks, comments and
+lines containing only grouping delimiters, commas or semicolons are excluded
+from this comparison. Zero eligible lines is N/A. Branches, statements
+and functions are informational.
+
+The Linux Node 24 job reports missed lines in the Actions summary and keeps
+`gate.json`, `coverage-final.json` and `lcov.info` for seven days.
+PRs compare with the merge base and pushes with the previous tip.
+Clean local and manual runs use the first parent. A root commit counts all
+production lines. Local edits compare with HEAD.
