@@ -29,7 +29,7 @@
     "@eslint/js": "^9.19.0",
     "acorn": "^8.19.2",
     "c8": "^12.0.0",
-    "eslint": "^9.19.0",
+    "eslint": "^10.17.0",
     "globals": "^15.14.0",
     "istanbul-lib-coverage": "^3.2.2",
     "istanbul-lib-report": "^3.0.1",
