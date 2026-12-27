@@ -1,5 +1,16 @@
 # extract-css
 
+## 4.0.0-rc.6
+
+### Minor Changes
+
+- 522822f: Honor the `data-embed` attribute on `<link rel="stylesheet">` tags by leaving them in the HTML without fetching or removing them.
+
+### Patch Changes
+
+- Updated dependencies [522822f]
+  - list-stylesheets@3.0.0-rc.5
+
 ## 4.0.0-rc.5
 
 ### Patch Changes

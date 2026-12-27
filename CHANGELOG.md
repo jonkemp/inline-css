@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.0.0-rc.6
+
+- Honor `data-embed` on `<link rel="stylesheet">` tags: marked links are left in the HTML without fetching or removing them (#66).
+- Apply CSS pixel widths to `<th>` elements when `applyWidthAttributes` is enabled (#72).
+
 ## 5.0.0-rc.5
 
 - Preserve HTML fragments, including table rows, sibling cells, template blocks and Outlook conditional comments, without adding document wrappers.

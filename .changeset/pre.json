@@ -12,6 +12,7 @@
   },
   "changesets": [
     "email-document-preservation",
+    "embedded-links-and-th-width",
     "html-fragments",
     "patched-parsers",
     "preserve-media-cascade",
