@@ -26,7 +26,7 @@
     "@babel/core": "^7.26.7",
     "@babel/eslint-parser": "^7.26.5",
     "@changesets/cli": "^2.27.12",
-    "@eslint/js": "^9.19.0",
+    "@eslint/js": "^10.0.1",
     "acorn": "^8.19.2",
     "c8": "^12.0.0",
     "eslint": "^9.19.0",
