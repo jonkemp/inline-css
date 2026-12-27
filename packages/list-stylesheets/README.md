@@ -48,6 +48,10 @@ Default: `{ EJS: { start: '<%', end: '%>' }, HBS: { start: '{{', end: '}}' } }`
 
 An object where each value has a `start` and `end` to specify fenced code blocks that should be ignored during parsing. For example, Handlebars (hbs) templates are `HBS: {start: '{{', end: '}}'}`. Note that `codeBlocks` is a dictionary which can contain many different code blocks, so don't do `codeBlocks: {...}` do `codeBlocks.myBlock = {...}`.
 
+### Special markup
+
+Stylesheet `<link>` tags with a `data-embed` attribute are ignored: their `href` is omitted from `results.hrefs` and the tag is left in `results.html` even when `applyLinkTags` and `removeLinkTags` are `true`.
+
 ### Parser options
 
 Set `xmlMode: true` for XML parsing. XML self-closing elements are always recognized.

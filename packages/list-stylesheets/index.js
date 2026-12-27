@@ -3,6 +3,8 @@ const pick = require('pick-util');
 
 const { protect } = require('./lib/internal/template-blocks');
 
+const inlinableStylesheet = $el => $el.attr('data-embed') === undefined && ($el.attr('rel') || '').toLowerCase() === 'stylesheet';
+
 module.exports = (html, options) => {
     const results = {};
     const protectedHtml = protect(html, options.codeBlocks);
@@ -25,7 +27,7 @@ module.exports = (html, options) => {
     $('link').each((index, element) => {
         const $el = $(element);
 
-        if ($el.attr('rel') && $el.attr('rel').toLowerCase() === 'stylesheet') {
+        if (inlinableStylesheet($el)) {
             if (options.applyLinkTags) {
                 results.hrefs.push($el.attr('href'));
             }

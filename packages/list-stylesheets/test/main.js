@@ -116,4 +116,16 @@ describe('list-stylesheets', () => {
             done
         );
     });
+
+    it('Should ignore stylesheet links with data-embed', () => {
+        const link = '<link rel="stylesheet" href="https://cdn.test/fonts.css" data-embed="">';
+        const data = getStylesheetList(`${link}<link rel="stylesheet" href="local.css">`, {
+            applyLinkTags: true,
+            removeLinkTags: true
+        });
+
+        data.hrefs.should.be.eql([ 'local.css' ]);
+        data.html.should.containEql(link);
+        data.html.should.not.containEql('local.css');
+    });
 });

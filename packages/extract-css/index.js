@@ -15,10 +15,12 @@ const collectSources = ($, options) => {
     $('style,link').each((order, element) => {
         const el = $(element);
 
+        if (el.attr('data-embed') !== undefined) {
+            return;
+        }
+
         if (element.name === 'style') {
-            if (el.attr('data-embed') === undefined) {
-                sources.push({ kind: 'embedded', el, order, css: el.html() || '', apply: options.applyStyleTags, remove: options.removeStyleTags, media: el.attr('media') });
-            }
+            sources.push({ kind: 'embedded', el, order, css: el.html() || '', apply: options.applyStyleTags, remove: options.removeStyleTags, media: el.attr('media') });
         } else if (stylesheet(el)) {
             sources.push({ kind: 'linked', el, order, href: el.attr('href'), apply: options.applyLinkTags, remove: options.removeLinkTags, media: el.attr('media') });
         }
