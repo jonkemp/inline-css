@@ -1,5 +1,11 @@
 # list-stylesheets
 
+## 3.0.0-rc.5
+
+### Minor Changes
+
+- 522822f: Honor the `data-embed` attribute on `<link rel="stylesheet">` tags by leaving them in the HTML without fetching or removing them.
+
 ## 3.0.0-rc.4
 
 ### Patch Changes
