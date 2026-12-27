@@ -8,6 +8,7 @@ Inspired by the [juice](https://github.com/Automattic/juice) library.
 
 ## Features
 - Uses parse5 for HTML and htmlparser2 for XML
+- Preserves [HTML fragments](docs/migration-5.md#html-fragments-in-rc5), including standalone rows and cells
 - Works on Windows
 - Preserves Doctype
 - Modular

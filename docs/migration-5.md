@@ -186,3 +186,16 @@ Cheerio-specific selector extensions such as `:eq()` are outside the supported C
 Use standard CSS selectors and test custom selector rules before upgrading.
 XML mode recognizes self-closing elements even when the HTML default for
 `recognizeSelfClosing` is false.
+
+## HTML fragments in RC5
+
+HTML input without a doctype or an explicit `html`, `head` or `body` start tag
+uses the HTML fragment parser. An isolated row can be inlined before insertion
+into a larger table. For example, passing `<tr><td>{{price}}</td></tr>` with
+`extraCss: 'td{color:red}'` returns
+`<tr><td style="color: red;">{{price}}</td></tr>`.
+
+Supply a full document when styling document elements or relying on a
+document head. Retained media rules from extra CSS are appended to a partial
+as a style element. HTML tree construction still applies within a fragment,
+including automatic table bodies inside tables. XML mode is unchanged.

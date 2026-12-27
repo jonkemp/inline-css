@@ -1,4 +1,4 @@
-const { Parser, Token, parse, serialize, serializeOuter } = require('parse5');
+const { Parser, Token, serialize, serializeOuter } = require('parse5');
 const { adapter } = require('parse5-htmlparser2-tree-adapter');
 const { parseDocument } = require('htmlparser2');
 const { selectAll } = require('css-select');
@@ -12,7 +12,7 @@ const tableContainers = new Set([ 'table', 'thead', 'tbody', 'tfoot', 'tr', 'col
 // template markers through the whitespace path, preserving their actual text.
 class TemplateParser extends Parser {
     onCharacter(token) {
-        if (tableContainers.has(this.openElements.current.name) && this.options.markers.test(token.chars)) {
+        if (tableContainers.has(this.openElements.current.name) && this.options.markers?.test(token.chars)) {
             super.onWhitespaceCharacter({ ...token, type: Token.TokenType.WHITESPACE_CHARACTER });
             return;
         }
@@ -20,8 +20,35 @@ class TemplateParser extends Parser {
     }
 }
 
-const parseHtml = (html, options, markers) => markers ?
-    TemplateParser.parse(html, { ...options, markers }) : parse(html, options);
+// Use real tokens so comments, attributes and raw text cannot force document
+// mode. The default template context accepts standalone table rows and cells.
+class FragmentParser extends TemplateParser {
+    onDoctype(token) {
+        this.isDocument = true;
+        super.onDoctype(token);
+    }
+
+    onStartTag(token) {
+        if ([ 'html', 'head', 'body' ].includes(token.tagName)) {
+            this.isDocument = true;
+        }
+        super.onStartTag(token);
+    }
+}
+
+const parseHtml = (html, options, markers) => {
+    const settings = { ...options, markers };
+
+    if (!/^\s*<(?:!doctype\s|(?:html|head|body)[\s/>])/i.test(html)) {
+        const parser = FragmentParser.getFragmentParser(null, settings);
+
+        parser.tokenizer.write(html, true);
+        if (!parser.isDocument) {
+            return parser.getFragment();
+        }
+    }
+    return TemplateParser.parse(html, settings);
+};
 
 // pdf2htmlEX emits addresses like <author@example.org> inside CSS and JS comments.
 // In XML mode these become elements with synthetic end tags in the output.
@@ -87,11 +114,29 @@ const parseXml = (html, options) => {
     return repaired;
 };
 
+// Give :root variables their own inherited scope during resolution.
+// Serialize only its children so this synthetic element stays internal.
+const serializationRoot = (root, options) => {
+    if (options.xmlMode || !options.resolveCssVariables || root.children.some(node => node.name === 'html')) {
+        return root;
+    }
+    const scope = new Element('html', {}, root.children);
+
+    scope.namespace = 'http://www.w3.org/1999/xhtml';
+    for (const child of scope.children) {
+        child.parent = scope;
+    }
+    root.children = [];
+    appendChild(root, scope);
+    return scope;
+};
+
 // Keep HTML tree construction and serialization paired. XML preserves the
 // caller's case and entity options and never synthesizes a head or body.
 exports.load = (html, options = {}, markers) => {
     const htmlOptions = { treeAdapter: adapter, scriptingEnabled: options.scriptingEnabled !== false };
     const root = options.xmlMode ? parseXml(html, options) : parseHtml(html, htmlOptions, markers);
+    const scope = serializationRoot(root, options);
     const serializeNode = node => options.xmlMode ? render(node.children, options) : serialize(node, htmlOptions);
     const select = (selector, parent = root) => selectAll(selector, parent, {
         xmlMode: options.xmlMode,
@@ -156,9 +201,10 @@ exports.load = (html, options = {}, markers) => {
 
     // parse5 serializes only the doctype name. The adapter also retains
     // PUBLIC and SYSTEM identifiers on the document's directive node.
-    query.html = () => options.xmlMode ? serializeNode(root) : root.children.map(node =>
+    query.html = () => options.xmlMode ? serializeNode(root) : scope.children.map(node =>
         adapter.isDocumentTypeNode(node) ? `<${node.data}>` : serializeOuter(node, htmlOptions)
     ).join('');
+    query.root = () => new Selection([ scope ]);
     query.documentElement = () => new Selection(root.children.filter(isTag).slice(0, 1));
     query.style = css => {
         const style = new Element('style', {});
