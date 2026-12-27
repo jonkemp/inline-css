@@ -87,9 +87,9 @@ An object where each value has a `start` and `end` to specify fenced code blocks
 
 #### data-embed
 
-When a data-embed attribute is present on a <style></style> tag, extract-css will not inline the styles and will not remove the <style></style> tags.
+When a data-embed attribute is present on a <style></style> tag, extract-css will not inline the styles and will not remove the <style></style> tags. When present on a `<link rel="stylesheet">` tag, the link is not fetched and is left in the HTML even when `applyLinkTags` and `removeLinkTags` are `true`.
 
-This can be used to embed email client support hacks that rely on css selectors into your email templates.
+This can be used to embed email client support hacks that rely on css selectors into your email templates, or to retain external links such as web fonts.
 
 ## Credit
 

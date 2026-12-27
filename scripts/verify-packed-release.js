@@ -112,6 +112,9 @@ const closeRegistry = async server => {
                 assert.match(await inline('<p>EXCS_CODE_BLOCK_0_ [[v]] {{x}}</p>',{...options,codeBlocks:{X:{start:'[[',end:']]'}}}),/EXCS_CODE_BLOCK_0_ \\[\\[v\\]\\]/);
                 assert.match(await inline('<style>p{constructor:red;color:blue}</style><p>x</p>',options),/color: blue/);
                 await assert.rejects(inline('<style data-embed>.x{color:red}</style><p class="x">x</p>',{...options,removeHtmlSelectors:true}),{code:'ERR_INLINE_CSS_SELECTOR_RETENTION_CONFLICT'});
+                assert.match(await inline('<style>th{width:12px}</style><table><tr><th>A</th></tr></table>',{...options,applyWidthAttributes:true}),/<th style="width: 12px;" width="12">/);
+                const fontLink='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto" data-embed="">';
+                assert.ok((await inline(fontLink+'<style>p{color:red}</style><p>x</p>',options)).includes(fontLink));
                 console.log('Packed consumer smoke passed on '+process.version);
             })().catch(e=>{console.error(e);process.exitCode=1});
         `;

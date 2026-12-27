@@ -153,7 +153,7 @@ Substitute static custom properties in inline declarations. For example, with `-
 Type: `Boolean`  
 Default: `false`
 
-Whether to use any CSS pixel widths to create `width` attributes on elements.
+Whether to use any CSS pixel widths to create `width` attributes on `table`, `th`, `td` and `img` elements.
 
 #### options.applyTableAttributes
 
@@ -192,6 +192,13 @@ body, body * {
 #### data-embed
 
 When a data-embed attribute is present on a <style></style> tag, inline-css will not inline the styles and will not remove the <style></style> tags.
+
+When present on a `<link rel="stylesheet">` tag, inline-css will not fetch or inline the linked stylesheet and will leave the `<link>` tag in the output, even when `applyLinkTags` and `removeLinkTags` are `true`. This keeps external font links such as Google Fonts out of inlining while local stylesheets are still processed:
+
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto" data-embed>
+<link rel="stylesheet" href="styles.css">
+```
 
 This can be used to embed email client support hacks that rely on css selectors into your email templates.
 

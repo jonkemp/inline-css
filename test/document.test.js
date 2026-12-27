@@ -14,4 +14,11 @@ describe('parser integration', () => {
         assert.match(output, /width="12"/);
         assert.match(output, /font-family: &quot;a;b&quot;/);
     });
+
+    it('sets width attributes on th elements from pixel widths (#72)', async () => {
+        const output = await inline('<style>th{width:12px}.half{width:50%}</style><table><tr><th>A</th><th class="half">B</th></tr></table>',
+            { url: 'file:///email.html', applyWidthAttributes: true });
+        assert.match(output, /<th style="width: 12px;" width="12">A<\/th>/);
+        assert.match(output, /<th class="half" style="width: 12px; width: 50%;">B<\/th>/);
+    });
 });

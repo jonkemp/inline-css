@@ -84,4 +84,25 @@ describe('extract-css', () => {
             done
         );
     });
+
+    it('Should retain stylesheet links with data-embed', done => {
+        const link = '<link rel="stylesheet" href="https://cdn.test/fonts.css" data-embed="">';
+        const html = `${link}<style>p{color:red}</style><p>x</p>`;
+        const options = {
+            url: 'https://example.test/email',
+            applyStyleTags: true,
+            removeStyleTags: true,
+            applyLinkTags: true,
+            removeLinkTags: true
+        };
+        extractCss(html, options, (err, resultHtml, css) => {
+            if (err) return done(err);
+            try {
+                should(resultHtml).containEql(link);
+                should(resultHtml).not.containEql('<style');
+                should(css.trim()).be.equal('p{color:red}');
+                done();
+            } catch (cause) { done(cause); }
+        });
+    });
 });
