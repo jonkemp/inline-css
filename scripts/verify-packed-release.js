@@ -96,6 +96,8 @@ const closeRegistry = async server => {
                 const options={url:'https://example.test/'};
                 for(const name of ['resource-policy','inline-css-template-blocks']) assert.throws(()=>require.resolve(name),{code:'MODULE_NOT_FOUND'});
                 assert.match(await inline('<style>p{color:red}</style><p>x</p>',options),/color: red/);
+                assert.equal(await inline('<tr><td>{{price}}</td></tr>',{...options,extraCss:'td{color:red}'}),
+                    '<tr><td style="color: red;">{{price}}</td></tr>');
                 const responsive = await inline('<style>p{width:600px;--tone:red;color:var(--tone)}@media print{p{width:300px}}</style><p>x</p>', {
                     ...options, preserveMediaCascade:true, resolveCssVariables:true
                 });

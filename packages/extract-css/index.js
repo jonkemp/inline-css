@@ -103,7 +103,7 @@ const appendStyle = ($, options, retained) => {
     if (retained) {
         const parent = options.xmlMode ? $.documentElement() : $('head');
 
-        parent.append(styleElement($, retained));
+        (parent.length ? parent : $.root()).append(styleElement($, retained));
     }
 };
 

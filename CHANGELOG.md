@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.0.0-rc.5
+
+- Preserve HTML fragments, including table rows, sibling cells, template blocks and Outlook conditional comments, without adding document wrappers.
+- Keep retained media CSS on fragments and resolve inherited CSS variables without emitting a synthetic parent.
+
 ## 5.0.0-rc.4
 
 - Add `preserveMediaCascade` to keep competing base styles in stylesheets for responsive layouts and print (#162). Clients that remove style blocks lose these declarations.
